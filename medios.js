@@ -54,6 +54,10 @@ function kvd(d) {
   return new Blob([cab, ...partes, new Uint8Array(-total & 2047)]);
 }
 const pcm = (b) => ffmpeg([["e", b]], ["-i", "e", "-vn", "-ac", "1", "-ar", String(HZ), "-f", "s16le"], "s.s16", false);
+/* La copia moderna no trae el video del retador: se saca del de Angel, que parte con el mismo aviso
+ * ("Here comes a new challenger") y a los 2,6 s pasa a presentarla. Ahi se deja quieto y se funde a negro. */
+const RETADOR_V = "trim=end=2.6,setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration=1.4,fade=t=out:st=3.5:d=0.3,";
+const RETADOR_A = "atrim=end=4,afade=t=out:st=3.4:d=0.6";
 const TAREAS = {
   efectos: async ({ blob }) => [await banco(["efectos", "e"], { e: await leer(blob) })],
   musica: async ({ blob, bucle, corte }) => {
@@ -62,12 +66,12 @@ const TAREAS = {
     else if (corte) { l = a.slice(corte * 2); a = a.slice(0, corte * 2); }
     return [await banco(["musica", String(HZ), "a", l ? "l" : "todo"], l ? { a, l } : { a })];
   },
-  kvd: async ({ blob, tasa }) => {
+  kvd: async ({ blob, tasa, retador }) => {
     const e = await leer(blob);
-    const v = kvd(await ffmpeg([["e", e]], ["-i", "e", "-an", "-vf", "fps=24000/1001,scale=448:336," + LLENO,
+    const v = kvd(await ffmpeg([["e", e]], ["-i", "e", "-an", "-vf", (retador ? RETADOR_V : "") + "fps=24000/1001,scale=448:336," + LLENO,
       "-c:v", "mpeg1video", "-strict", "unofficial", "-threads", "1", "-b:v", tasa + "k", "-maxrate", Math.floor(tasa * 12 / 7) + "k", "-bufsize", Math.floor(tasa * 9 / 14) + "k",
       "-g", "48", "-bf", "0", "-mbd", "rd", "-trellis", "1", "-cmp", "2", "-subcmp", "2", "-f", "mpeg1video"], "s.m1v"));
-    const s = await ffmpeg([["e", e]], ["-i", "e", "-vn", "-ac", "1", "-ar", String(HZ), "-f", "s16le"], "s.s16", true);
+    const s = await ffmpeg([["e", e]], ["-i", "e", "-vn", ...(retador ? ["-af", RETADOR_A] : []), "-ac", "1", "-ar", String(HZ), "-f", "s16le"], "s.s16", true);
     return [v, s && s.length ? await banco(["musica", String(HZ), "a", "todo"], { a: s }) : null];
   },
   /* Musica de Switch: ADPCM de Microsoft, 256 bytes por canal y bloque; sin la cabecera WAV. */
@@ -83,10 +87,10 @@ const TAREAS = {
     }
     throw new Error("ADPCM sin datos");
   },
-  mpg: async ({ blob }) => [new Blob([await ffmpeg([["e", await leer(blob)]], ["-i", "e", "-map", "0:v:0", "-map", "0:a:0?",
-    "-vf", "scale=640:480:flags=lanczos,fps=30000/1001", "-c:v", "mpeg1video", "-b:v", "4500k", "-maxrate", "6000k",
+  mpg: async ({ blob, retador }) => [new Blob([await ffmpeg([["e", await leer(blob)]], ["-i", "e", "-map", "0:v:0", "-map", "0:a:0?",
+    "-vf", (retador ? RETADOR_V : "") + "scale=640:480:flags=lanczos,fps=30000/1001", "-c:v", "mpeg1video", "-b:v", "4500k", "-maxrate", "6000k",
     "-bufsize", "1835008", "-g", "15", "-mbd", "rd", "-trellis", "2", "-cmp", "2", "-subcmp", "2",
-    "-af", "aresample=async=1:first_pts=0", "-c:a", "mp2", "-b:a", "128k", "-ar", "44100", "-ac", "2", "-f", "mpeg"], "s.mpg")])],
+    "-af", (retador ? RETADOR_A + "," : "") + "aresample=async=1:first_pts=0", "-c:a", "mp2", "-b:a", "128k", "-ar", "44100", "-ac", "2", "-f", "mpeg"], "s.mpg")])],
 };
 onmessage = async (e) => {
   try { postMessage({ r: await TAREAS[e.data.tipo](e.data) }); }

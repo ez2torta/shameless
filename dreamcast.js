@@ -13,6 +13,9 @@
     /^game\/menu\/(chal|chal_ex|memory|graphic|sound|key|battle|option|rank[^/]*)\.bin$/, /^game\/menu\/cset\.grc$/];
   const tasa = (n, cd) => !cd || n < 2 ? 700 : n >= 13 && n <= 18 ? 450 : 490;      /* kb/s de cada video */
 
+  /* El video del retador falta en la copia moderna: medios.js lo saca del comienzo del de Angel. */
+  const RETADOR = "11_challenger", DE_ANGEL = "movie/12_angel.wmv";
+
   function datos(mapa, cd) {
     const r = [];
     for (const [ruta, blob] of mapa) {
@@ -94,9 +97,10 @@
       };
       /* Primero los videos: son los mas largos. */
       lista.videos.map((nombre, n) => ({ nombre, n, blob: mapa.get("movie/" + nombre + ".wmv") || mapa.get("movie/" + nombre + ".mpg") }))
-        .sort((a, b) => (b.blob ? b.blob.size : 0) - (a.blob ? a.blob.size : 0)).forEach(({ nombre, n, blob }) => {
+        .map((v) => v.blob || v.nombre !== RETADOR ? v : { ...v, blob: mapa.get(DE_ANGEL), retador: true })
+        .sort((a, b) => (b.blob ? b.blob.size : 0) - (a.blob ? a.blob.size : 0)).forEach(({ nombre, n, blob, retador }) => {
           if (!blob) { faltan.push("video " + nombre); return; }
-          paso("video " + nombre, medios.hacer({ tipo: "kvd", blob, tasa: tasa(n, cd) }).then(([v, s]) => {
+          paso("video " + nombre, medios.hacer({ tipo: "kvd", blob, tasa: tasa(n, cd), retador }).then(([v, s]) => {
             pon("video/" + dos(n) + ".kvd", v); if (s) pon("video/" + dos(n) + ".bin", s);
           }));
         });
@@ -132,11 +136,12 @@
   async function videosMpeg(movie, mapa, aviso) {
     const medios = new Cuadrilla("medios.js", Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 2)));
     const l = [...mapa].filter(([r]) => /^movie\/[^/]+\.(wmv|mpg)$/i.test(r)).sort((a, b) => b[1].size - a[1].size);
+    if (mapa.has(DE_ANGEL) && !["wmv", "mpg"].some((e) => mapa.has("movie/" + RETADOR + "." + e))) l.push(["movie/" + RETADOR + ".wmv", mapa.get(DE_ANGEL), true]);
     let n = 0;
     try {
-      await Promise.all(l.map(async ([ruta, blob]) => {
+      await Promise.all(l.map(async ([ruta, blob, retador]) => {
         const nombre = ruta.slice(6).replace(/\.wmv$/i, ".mpg");
-        const b = /\.wmv$/i.test(ruta) ? (await medios.hacer({ tipo: "mpg", blob }))[0] : blob;
+        const b = /\.wmv$/i.test(ruta) ? (await medios.hacer({ tipo: "mpg", blob, retador }))[0] : blob;
         const w = await (await movie.getFileHandle(nombre, { create: true })).createWritable();
         await w.write(b); await w.close();
         aviso("Videos: " + ++n + " de " + l.length, n / l.length * 100);
