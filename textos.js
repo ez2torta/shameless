@@ -9,9 +9,9 @@
       titulo: "KOF 2002 UM: builder for PS3, Switch and Dreamcast",
       sub: "Build the game for your console from your own Steam copy. Everything happens on this computer: nothing is uploaded.",
       p1: "1. Pick your console",
-      dc: "A GDI disc for GDEMU or an emulator", sw: "The folders for the SD card", ps: "The kofj/ folder for USB or FTP",
+      dc: "A GDI or CDI disc for GDEMU, CD or an emulator", sw: "The folders for the SD card", ps: "The kofj/ folder for USB or FTP",
       necesitas: "What you need",
-      dcNec: "<li>A Dreamcast with a GDEMU or another drive replacement that opens GDI discs, or the Flycast emulator.</li><li>About 2 GB free on this computer.</li><li>A VMU if you want to save options and buttons. Optional.</li>",
+      dcNec: "<li>A Dreamcast with a GDEMU or another drive replacement that opens GDI or CDI discs, one that reads burned CDs, or the Flycast emulator.</li><li>About 2 GB free on this computer.</li><li>A VMU if you want to save options and buttons. Optional.</li>",
       swNec: "<li>A Switch with Atmosphère and the Homebrew Menu.</li><li>About 2 GB free on this computer and on the SD card.</li>",
       psNec: `<li>A PS3 with HEN or CFW.</li><li>A FAT32 USB drive, or FTP access to the console.</li><li>The game's PKG: <a ${PKG}>kof02um-ps3-1080-r14.pkg</a>. This page only builds the data.</li>`,
       p2: "2. Pick the game's <code>Data</code> folder",
@@ -20,24 +20,25 @@
       p3: "3. Build the game",
       dcArma: "Create an empty folder for the result and keep this tab open. It takes about 4 minutes on a fast computer and quite a bit longer on a modest one. The first time, it downloads some tools from the internet.",
       otArma: 'Create an empty folder for the result and keep this tab open until it says "Done".',
+      gdi: "Better video quality. Recommended for GDEMU", cdi: "Fits on an 80-minute CD. Videos are smaller; the game is the same",
       videos: "Include the videos",
       xact: "Convert the audio (slower, ~421 MB). Use it only if the game has no sound",
       armar: "Choose where to save it and build",
       p4: "4. Copy it to the console",
       dcGuia: `<ol class="pasos">
-        <li>Open the folder you created. Inside is <code>kof2002um-gdi/</code> with four files: <code>disc.gdi</code>, <code>track01.bin</code>, <code>track02.raw</code> and <code>track03.bin</code>.</li>
+        <li>Open the folder you created. If you picked GDI, inside is <code>kof2002um-gdi/</code> with <code>disc.gdi</code>, <code>track01.bin</code>, <code>track02.raw</code> and <code>track03.bin</code>. If you picked CDI, there is <code>kof2002um-cdi/</code> with <code>kof2002um.cdi</code>.</li>
         <li>On the GDEMU's SD card, create a folder with the next free number, for example <code>05</code>. <code>01</code> is usually the menu.</li>
-        <li>Copy the four files there together, without renaming them.</li>
+        <li>Copy the four GDI files there together, or just the <code>.cdi</code>, without renaming them.</li>
         <li>If your GDEMU menu uses a game list, update it with its own tool.</li>
         <li>Insert the SD card, turn on the console and pick the game.</li></ol>
-        <p>In Flycast, just open <code>disc.gdi</code>. This disc can't be burned to a CD.</p>
+        <p>In Flycast, just open <code>disc.gdi</code> or <code>kof2002um.cdi</code>. For a CD, use the CDI with a program that burns that format and an 80-minute (700 MB) disc.</p>
         <h3>Controls</h3><table>
         <tr><td>X, A, Y, B</td><td>The game's A, B, C, D</td></tr>
         <tr><td>L, R</td><td>A+B, C+D</td></tr>
         <tr><td>Start</td><td>Pause. Also skips the first message and the videos</td></tr></table>
         <p>In menus, A accepts and B goes back. Buttons can be changed in the game.</p>
         <h3>If something goes wrong</h3><ul>
-        <li>The menu doesn't show the game: check that the four files are together in their numbered folder.</li>
+        <li>The menu doesn't show the game: check that the disc's files are in their numbered folder, with only one disc in it.</li>
         <li>If picking the game sends you back to openMenu, go to Settings, change <strong>Boot Mode</strong> to <strong>Full Boot</strong> and save.</li>
         <li>It freezes: wait a minute. If text appears on screen, take a photo before resetting.</li></ul>`,
       swGuia: `<ol class="pasos">
@@ -77,9 +78,9 @@
       titulo: "KOF 2002 UM: builder para PS3, Switch e Dreamcast",
       sub: "Monte o jogo para o seu console com os arquivos da sua própria cópia da Steam. Tudo acontece neste computador: nada é enviado.",
       p1: "1. Escolha o console",
-      dc: "Um disco GDI para GDEMU ou emulador", sw: "As pastas para o cartão SD", ps: "A pasta kofj/ para USB ou FTP",
+      dc: "Um disco GDI ou CDI para GDEMU, CD ou emulador", sw: "As pastas para o cartão SD", ps: "A pasta kofj/ para USB ou FTP",
       necesitas: "Do que você precisa",
-      dcNec: "<li>Um Dreamcast com GDEMU ou outro leitor que abra discos GDI, ou o emulador Flycast.</li><li>Cerca de 2 GB livres neste computador.</li><li>Um VMU se quiser salvar as opções e os botões. É opcional.</li>",
+      dcNec: "<li>Um Dreamcast com GDEMU ou outro leitor que abra GDI ou CDI, um que leia CDs gravados, ou o emulador Flycast.</li><li>Cerca de 2 GB livres neste computador.</li><li>Um VMU se quiser salvar as opções e os botões. É opcional.</li>",
       swNec: "<li>Um Switch com Atmosphère e o Homebrew Menu.</li><li>Cerca de 2 GB livres neste computador e no cartão SD.</li>",
       psNec: `<li>Um PS3 com HEN ou CFW.</li><li>Um pendrive em FAT32, ou acesso ao console por FTP.</li><li>O PKG do jogo: <a ${PKG}>kof02um-ps3-1080-r14.pkg</a>. Esta página monta só os dados.</li>`,
       p2: "2. Escolha a pasta <code>Data</code> do jogo",
@@ -88,24 +89,25 @@
       p3: "3. Monte o jogo",
       dcArma: "Crie uma pasta vazia para o resultado e não feche a aba. Leva uns 4 minutos em um computador rápido e bem mais em um modesto. Na primeira vez, baixa algumas ferramentas da internet.",
       otArma: 'Crie uma pasta vazia para o resultado e não feche a aba até aparecer "Pronto".',
+      gdi: "Vídeos com melhor qualidade. Recomendado para GDEMU", cdi: "Cabe em um CD de 80 minutos. Os vídeos são menores; o jogo é o mesmo",
       videos: "Incluir os vídeos",
       xact: "Converter o áudio (demora mais, ~421 MB). Use só se o jogo ficar sem som",
       armar: "Escolher onde salvar e montar",
       p4: "4. Leve para o console",
       dcGuia: `<ol class="pasos">
-        <li>Abra a pasta que você criou. Dentro está <code>kof2002um-gdi/</code> com quatro arquivos: <code>disc.gdi</code>, <code>track01.bin</code>, <code>track02.raw</code> e <code>track03.bin</code>.</li>
+        <li>Abra a pasta que você criou. Se escolheu GDI, dentro está <code>kof2002um-gdi/</code> com <code>disc.gdi</code>, <code>track01.bin</code>, <code>track02.raw</code> e <code>track03.bin</code>. Se escolheu CDI, está <code>kof2002um-cdi/</code> com <code>kof2002um.cdi</code>.</li>
         <li>No cartão SD do GDEMU, crie uma pasta com o próximo número, por exemplo <code>05</code>. A <code>01</code> costuma ser o menu.</li>
-        <li>Copie os quatro arquivos juntos para ela, sem mudar os nomes.</li>
+        <li>Copie para ela os quatro arquivos do GDI juntos, ou só o <code>.cdi</code>, sem mudar os nomes.</li>
         <li>Se o menu do seu GDEMU usa uma lista de jogos, atualize-a com o programa dele.</li>
         <li>Coloque o cartão, ligue o console e escolha o jogo.</li></ol>
-        <p>No Flycast, basta abrir <code>disc.gdi</code>. Este disco não serve para gravar em CD.</p>
+        <p>No Flycast, basta abrir <code>disc.gdi</code> ou <code>kof2002um.cdi</code>. Para um CD, use o CDI com um programa que grave esse formato e um disco de 80 minutos (700 MB).</p>
         <h3>Controles</h3><table>
         <tr><td>X, A, Y, B</td><td>A, B, C, D do jogo</td></tr>
         <tr><td>L, R</td><td>A+B, C+D</td></tr>
         <tr><td>Start</td><td>Pausa. Também pula a mensagem inicial e os vídeos</td></tr></table>
         <p>Nos menus, A confirma e B volta. Os botões podem ser trocados no jogo.</p>
         <h3>Se algo der errado</h3><ul>
-        <li>O menu não mostra o jogo: confira se os quatro arquivos estão juntos na pasta numerada.</li>
+        <li>O menu não mostra o jogo: confira se os arquivos do disco estão na pasta numerada, com um só disco nela.</li>
         <li>Se ao escolher o jogo você voltar ao openMenu, entre em Settings, mude <strong>Boot Mode</strong> para <strong>Full Boot</strong> e salve.</li>
         <li>O jogo trava: espere um minuto. Se aparecer um texto na tela, tire uma foto antes de reiniciar.</li></ul>`,
       swGuia: `<ol class="pasos">

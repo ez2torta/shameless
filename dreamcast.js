@@ -1,5 +1,5 @@
 /* Que lleva el disco de Dreamcast y como se convierte cada cosa. Mismas reglas que
- * tools/dreamcast/minimo/preparar_disco.sh. */
+ * tools/dreamcast/minimo/preparar_disco.sh y, para el CDI, preparar_cd.sh. */
 (() => {
   "use strict";
   const FUERA = [/^(movie|BGM|network|joined\.wav|~settings\.bin)(\/|$)/, /^strings\.txt$/,
@@ -8,10 +8,15 @@
     /^game\/base\/(first\.grc|endxxb?\.grc|titleb?\.bin|pselb?\.bin|oselb?\.bin|game\.bin|wdemob?\.bin|bossb?\.bin|offset2\.bin|pal_a_\.bin|smpl\.pal)$/,
     /^game\/bg\/bg05\.grc_$/, /^atlas\/3x-[^/]*\.png$/, /^logos\/code_mystics-[23]x\.png$/];
 
-  function datos(mapa) {
+  /* Lo que ademas se saca del CDI: archivos que piden modos que el menu de Dreamcast no ofrece. */
+  const FUERA_CD = [/^ui\/secretimage(\/|$)/, /^game\/bg\/bg0[0-8b]\.grc$/,
+    /^game\/menu\/(chal|chal_ex|memory|graphic|sound|key|battle|option|rank[^/]*)\.bin$/, /^game\/menu\/cset\.grc$/];
+  const tasa = (n, cd) => !cd || n < 2 ? 700 : n >= 13 && n <= 18 ? 450 : 490;      /* kb/s de cada video */
+
+  function datos(mapa, cd) {
     const r = [];
     for (const [ruta, blob] of mapa) {
-      if (FUERA.some((f) => f.test(ruta))) continue;
+      if (FUERA.some((f) => f.test(ruta)) || cd && FUERA_CD.some((f) => f.test(ruta))) continue;
       if (/^game\/demo\/[^/]+$/.test(ruta) && mapa.has(ruta + "-n")) continue;
       r.push({ ruta: "Data/" + ruta, blob });
     }
@@ -46,13 +51,13 @@
   }
   const dos = (n) => String(n).padStart(2, "0");
 
-  async function armar(destino, mapa, aviso) {
+  async function armar(destino, mapa, aviso, cd) {
     const t0 = performance.now(), nucleos = navigator.hardwareConcurrency || 4;
     const medios = new Cuadrilla("medios.js", Math.max(1, Math.min(8, nucleos - 4)));
     const graficos = new Cuadrilla("graficos.js", nucleos >= 8 ? 3 : 1);
     try {
       const lista = JSON.parse(await (await traer("dreamcast/lista.json")).text());
-      const archivos = datos(mapa), faltan = [], pasos = [];
+      const archivos = datos(mapa, cd), faltan = [], pasos = [];
       let hechos = 0;
       const pon = (ruta, blob) => archivos.push({ ruta, blob });
       const paso = (que, promesa) => pasos.push(promesa.then(() => {
@@ -75,9 +80,9 @@
       let ip;
       paso("imágenes del disco", graficos.hacer({ guion: "identidad.py", args: ["/e", "/s"], entradas: { "logos/KoF2002_Logo.png": logo }, salidas: ["0GDTEX.PVR", "licencia.png"] })
         .then(async (r) => {
-          pon("0GDTEX.PVR", r["0GDTEX.PVR"]);
+          if (!lista.portada) pon("0GDTEX.PVR", r["0GDTEX.PVR"]);
           const s = await graficos.hacer({ guion: "licencia.py", args: ["/e/ip.bin", "/e/licencia.png", "/s/ip.bin"],
-            entradas: { "ip.bin": await traer("dreamcast/ip.bin"), "licencia.png": r["licencia.png"] }, salidas: ["ip.bin"] });
+            entradas: { "ip.bin": await traer(cd ? "dreamcast/ip_cd.bin" : "dreamcast/ip.bin"), "licencia.png": r["licencia.png"] }, salidas: ["ip.bin"] });
           ip = await s["ip.bin"].arrayBuffer();
         }));
 
@@ -91,7 +96,7 @@
       lista.videos.map((nombre, n) => ({ nombre, n, blob: mapa.get("movie/" + nombre + ".wmv") || mapa.get("movie/" + nombre + ".mpg") }))
         .sort((a, b) => (b.blob ? b.blob.size : 0) - (a.blob ? a.blob.size : 0)).forEach(({ nombre, n, blob }) => {
           if (!blob) { faltan.push("video " + nombre); return; }
-          paso("video " + nombre, medios.hacer({ tipo: "kvd", blob }).then(([v, s]) => {
+          paso("video " + nombre, medios.hacer({ tipo: "kvd", blob, tasa: tasa(n, cd) }).then(([v, s]) => {
             pon("video/" + dos(n) + ".kvd", v); if (s) pon("video/" + dos(n) + ".bin", s);
           }));
         });
@@ -102,23 +107,27 @@
         const bucle = ogg(nombre.endsWith("LOOP") ? nombre : nombre + "LOOP");
         paso("música " + nombre, medios.hacer({ tipo: "musica", blob, bucle, corte: lista.vuelta[n] }).then(([b]) => pon("sonido/" + dos(n) + ".bin", b)));
       });
-      for (const n of ["1ST_READ.BIN", "codigo.bin", "calientes.txt", "guion.tsv", "aviso.565"])
+      for (const n of ["1ST_READ.BIN", "codigo.bin", "calientes.txt", "guion.tsv", "aviso.565", ...(lista.portada ? ["0GDTEX.PVR"] : [])])
         paso(n, traer("dreamcast/" + n).then((b) => pon(n, b)));
       paso("imagen.kofimg", traer("imagen.kofimg").then((b) => pon("imagen.kofimg", b)));
       await Promise.all(pasos);
       const conversion = performance.now() - t0;
       medios.cerrar(); graficos.cerrar();
 
-      const dir = await destino.getDirectoryHandle("kof2002um-gdi", { create: true });
-      const plantilla = { ip, pista1: await traer("dreamcast/track01.bin"), pista2: await traer("dreamcast/track02.raw") };
+      const dir = await destino.getDirectoryHandle(cd ? "kof2002um-cdi" : "kof2002um-gdi", { create: true });
+      const plantilla = cd ? { ip, cola: await (await traer("dreamcast/cola_cdi.bin")).arrayBuffer() } : { ip, pista1: await traer("dreamcast/track01.bin"), pista2: await traer("dreamcast/track02.raw") };
       aviso("Escribiendo el disco...", 85);
       await new Promise((si, no) => {
         const w = new Worker("disco.js"), fin = (f, x) => { w.terminate(); f(x); };
         w.onerror = (e) => fin(no, new Error(e.message));
         w.onmessage = ({ data }) => data.error ? fin(no, new Error(data.error)) : data.listo ? fin(si)
           : aviso("Escribiendo el disco: " + Math.round(data.avance * 100) + " %", 85 + data.avance * 15);
-        w.postMessage({ dir, plantilla, archivos });
+        w.postMessage({ dir, plantilla, archivos, cd });
       });
+      if (lista.portada) {
+        const p = await (await dir.getFileHandle("portada.png", { create: true })).createWritable();
+        await p.write(await traer("dreamcast/portada.png")); await p.close();
+      }
       return { faltan, conversion, total: performance.now() - t0, archivos: archivos.length };
     } finally { medios.cerrar(); graficos.cerrar(); }
   }

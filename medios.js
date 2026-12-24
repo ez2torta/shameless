@@ -62,10 +62,10 @@ const TAREAS = {
     else if (corte) { l = a.slice(corte * 2); a = a.slice(0, corte * 2); }
     return [await banco(["musica", String(HZ), "a", l ? "l" : "todo"], l ? { a, l } : { a })];
   },
-  kvd: async ({ blob }) => {
+  kvd: async ({ blob, tasa }) => {
     const e = await leer(blob);
     const v = kvd(await ffmpeg([["e", e]], ["-i", "e", "-an", "-vf", "fps=24000/1001,scale=448:336," + LLENO,
-      "-c:v", "mpeg1video", "-strict", "unofficial", "-threads", "1", "-b:v", "700k", "-maxrate", "1200k", "-bufsize", "450k",
+      "-c:v", "mpeg1video", "-strict", "unofficial", "-threads", "1", "-b:v", tasa + "k", "-maxrate", Math.floor(tasa * 12 / 7) + "k", "-bufsize", Math.floor(tasa * 9 / 14) + "k",
       "-g", "48", "-bf", "0", "-mbd", "rd", "-trellis", "1", "-cmp", "2", "-subcmp", "2", "-f", "mpeg1video"], "s.m1v"));
     const s = await ffmpeg([["e", e]], ["-i", "e", "-vn", "-ac", "1", "-ar", String(HZ), "-f", "s16le"], "s.s16", true);
     return [v, s && s.length ? await banco(["musica", String(HZ), "a", "todo"], { a: s }) : null];

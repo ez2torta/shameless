@@ -102,7 +102,7 @@
       aviso("Preparando...", 0);
       let extra = "";
       if (c === "dreamcast") {
-        const r = await window.KofConsolas.armarDreamcast(destino, mapa, aviso);
+        const r = await window.KofConsolas.armarDreamcast(destino, mapa, aviso, document.querySelector("input[name=disco]:checked").value === "cdi");
         if (r.faltan.length) extra = " Tu copia no trae: " + r.faltan.join(", ") + ".";
       } else await carpetaKofj(destino, c, aviso);
       aviso("Listo en " + tiempo(performance.now() - t0) + "." + extra, 100);

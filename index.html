@@ -107,12 +107,12 @@
   <section class="panel">
     <h2 data-t="p1">1. Elige la consola</h2>
     <div class="fila consolas">
-      <label><input type="radio" name="consola" value="dreamcast" checked> <strong>Dreamcast</strong><span class="mini" data-t="dc">Un disco GDI para GDEMU o emulador</span></label>
+      <label><input type="radio" name="consola" value="dreamcast" checked> <strong>Dreamcast</strong><span class="mini" data-t="dc">Un disco GDI o CDI para GDEMU, CD o emulador</span></label>
       <label><input type="radio" name="consola" value="switch"> <strong>Switch</strong><span class="mini" data-t="sw">Las carpetas para la SD</span></label>
       <label><input type="radio" name="consola" value="ps3"> <strong>PS3</strong><span class="mini" data-t="ps">La carpeta kofj/ para USB o FTP</span></label>
     </div>
     <h3 data-t="necesitas">Qué necesitas</h3>
-    <ul data-para="dreamcast" data-t="dcNec"><li>Una Dreamcast con GDEMU u otro lector que abra discos GDI, o el emulador Flycast.</li><li>Unos 2 GB libres en este computador.</li><li>Una VMU si quieres guardar las opciones y los botones. Es opcional.</li></ul>
+    <ul data-para="dreamcast" data-t="dcNec"><li>Una Dreamcast con GDEMU u otro lector que abra GDI o CDI, una que lea CD grabados, o el emulador Flycast.</li><li>Unos 2 GB libres en este computador.</li><li>Una VMU si quieres guardar las opciones y los botones. Es opcional.</li></ul>
     <ul data-para="switch" data-t="swNec"><li>Una Switch con Atmosphère y el Homebrew Menu.</li><li>Unos 2 GB libres en este computador y en la SD.</li></ul>
     <ul data-para="ps3" data-t="psNec"><li>Una PS3 con HEN o CFW.</li><li>Un USB en formato FAT32, o acceso por FTP a la consola.</li><li>El PKG del juego: <a href="https://github.com/ez2torta/kof02um-ps3/releases/tag/ps3-release-2026-12-06-r14" target="_blank" rel="noopener">kof02um-ps3-1080-r14.pkg</a>. Esta página arma solo los datos.</li></ul>
   </section>
@@ -129,6 +129,10 @@
     <h2 data-t="p3">3. Arma el juego</h2>
     <p data-para="dreamcast" data-t="dcArma">Crea una carpeta vacía para el resultado y no cierres la pestaña. Tarda unos 4 minutos en un computador rápido; en uno modesto, bastante más. La primera vez baja unas herramientas de internet.</p>
     <p data-para="switch ps3" data-t="otArma">Crea una carpeta vacía para el resultado y no cierres la pestaña hasta que diga "Listo".</p>
+    <div class="fila" data-para="dreamcast">
+      <label><input type="radio" name="disco" value="gdi" checked> <strong>GDI</strong> <span data-t="gdi">Videos con mejor calidad. Recomendado para GDEMU</span></label>
+      <label><input type="radio" name="disco" value="cdi"> <strong>CDI</strong> <span data-t="cdi">Cabe en un CD de 80 minutos. Los videos pesan menos; el juego es el mismo</span></label>
+    </div>
     <div class="fila">
       <label data-para="switch ps3"><input id="peliculas" type="checkbox" checked> <span data-t="videos">Incluir los videos</span></label>
       <label data-para="ps3"><input id="generarXact" type="checkbox"> <span data-t="xact">Convertir el audio (tarda más, ~421 MB). Úsalo solo si el juego sale sin sonido</span></label>
@@ -145,13 +149,13 @@
     <h2 data-t="p4">4. Llévalo a la consola</h2>
     <div data-para="dreamcast" data-t="dcGuia">
       <ol class="pasos">
-        <li>Abre la carpeta que creaste. Adentro está <code>kof2002um-gdi/</code> con cuatro archivos: <code>disc.gdi</code>, <code>track01.bin</code>, <code>track02.raw</code> y <code>track03.bin</code>.</li>
+        <li>Abre la carpeta que creaste. Si elegiste GDI, adentro está <code>kof2002um-gdi/</code> con <code>disc.gdi</code>, <code>track01.bin</code>, <code>track02.raw</code> y <code>track03.bin</code>. Si elegiste CDI, está <code>kof2002um-cdi/</code> con <code>kof2002um.cdi</code>.</li>
         <li>En la SD del GDEMU crea una carpeta con el número que sigue, por ejemplo <code>05</code>. La <code>01</code> suele ser el menú.</li>
-        <li>Copia ahí los cuatro archivos juntos, sin cambiarles el nombre.</li>
+        <li>Copia ahí los cuatro archivos del GDI juntos, o el <code>.cdi</code> solo, sin cambiarles el nombre.</li>
         <li>Si tu menú del GDEMU usa una lista de juegos, actualízala con su programa.</li>
         <li>Pon la SD, prende la consola y elige el juego.</li>
       </ol>
-      <p>En Flycast basta con abrir <code>disc.gdi</code>. Este disco no sirve para grabar en un CD.</p>
+      <p>En Flycast basta con abrir <code>disc.gdi</code> o <code>kof2002um.cdi</code>. Para un CD usa el CDI, con un programa que grabe ese formato y un disco de 80 minutos (700 MB).</p>
       <h3>Controles</h3>
       <table>
         <tr><td>X, A, Y, B</td><td>A, B, C, D del juego</td></tr>
@@ -161,7 +165,7 @@
       <p>En los menús, A acepta y B vuelve. Los botones se pueden cambiar en el juego.</p>
       <h3>Si algo falla</h3>
       <ul>
-        <li>El menú no muestra el juego: revisa que los cuatro archivos estén juntos en su carpeta numerada.</li>
+        <li>El menú no muestra el juego: revisa que los archivos del disco estén en su carpeta numerada, y que haya un solo disco en ella.</li>
         <li>Si al elegir el juego vuelves al menú de openMenu, entra a Settings, cambia <strong>Boot Mode</strong> a <strong>Full Boot</strong> y guarda.</li>
         <li>Se queda detenido: espera un minuto. Si aparece un texto en la pantalla, sácale una foto antes de reiniciar.</li>
       </ul>
