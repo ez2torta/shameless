@@ -26,12 +26,14 @@ Everything happens on your computer, nothing is uploaded. It takes about 4 minut
 ## Dreamcast
 
 1. On the GDEMU's SD card, create a folder with the next free number, for example `05`.
-2. Copy the four files in `kof2002um-gdi/` there together, without renaming them.
+2. Copy the four files in `kof2002um-gdi/` there together, or just `kof2002um.cdi` if you picked CDI, without renaming them.
 3. If your GDEMU menu uses a game list, update it with its own tool.
 
 **If picking the game sends you back to openMenu,** go to Settings, change Boot Mode to Full Boot and save.
 
-In Flycast, just open `disc.gdi`. There is no CDI to burn to a CD yet.
+In Flycast, just open `disc.gdi` or `kof2002um.cdi`.
+
+**GDI or CDI?** The game is the same. The GDI has better video quality and is recommended for GDEMU. The CDI fits on an 80-minute (700 MB) CD; to burn it, use a program that accepts that format.
 
 **Controls:** X, A, Y and B are A, B, C and D; L is A+B and R is C+D; Start pauses. Options and buttons are saved to the VMU.
 

@@ -1,8 +1,11 @@
-/* Arma el GDI en un worker: el area de datos (pista 3) con los archivos puestos hacia el borde
- * del disco, como mkdcdisc. Recibe { dir, plantilla: { ip, pista1, pista2 }, archivos: [{ ruta, blob }] }.
+/* Arma el disco en un worker. GDI: el area de datos (pista 3) con los archivos puestos hacia el borde
+ * del disco, como mkdcdisc. CDI: una pista de audio en silencio y, en la segunda sesion, los datos
+ * seguidos (modo 2, forma 1), con el programa revuelto como lo pide la consola en un CD.
+ * Recibe { dir, plantilla: { ip, pista1, pista2 } o { ip, cola }, archivos: [{ ruta, blob }], cd }.
  * Los nombres reales van en la extension Rock Ridge, que es la que lee KallistiOS. */
 "use strict";
-const INICIO = 45000, FIN = 549000, COLA = 150, SECTOR = 2048, CRUDO = 2352;
+const COLA = 150, SECTOR = 2048, CRUDO = 2352, XA = 2336, CABEN = 348100;     /* CABEN: segunda sesion de un CD de 80 minutos */
+let INICIO = 45000, FIN = 549000;
 
 /* EDC y ECC de un sector de datos (modo 1). */
 const mas = new Uint8Array(256), menos = new Uint8Array(256), edc = new Uint32Array(256);
@@ -38,6 +41,37 @@ function sellar(b, o, lba) {
   paridad(b, o, 52, 43, 86, 88, o + 2248);
 }
 
+/* Sector de datos del CDI: subcabecera, 2048 bytes, EDC y ECC (con la cabecera en cero). */
+const paso = new Uint8Array(CRUDO);
+function sellarXa(b, o) {
+  paso.fill(0); paso[18] = paso[22] = 9;
+  paso.set(b.subarray(o + 8, o + 8 + SECTOR), 24);
+  let e = 0;
+  for (let i = 16; i < 2072; i++) e = e >>> 8 ^ edc[(e ^ paso[i]) & 255];
+  paso[2072] = e; paso[2073] = e >>> 8; paso[2074] = e >>> 16; paso[2075] = e >>> 24;
+  paridad(paso, 0, 86, 24, 2, 86, 2076);
+  paridad(paso, 0, 52, 43, 86, 88, 2248);
+  b.set(paso.subarray(16), o);
+}
+/* El orden revuelto en que la consola espera el programa cuando parte desde un CD. */
+function revolver(b) {
+  const r = new Uint8Array(b.length);
+  let azar = b.length & 0xffff, o = 0, s = 0;
+  for (let q = 1 << 21; q >= 32; q >>= 1) {
+    for (; b.length - o >= q; o += q) {
+      const n = q / 32, ix = Uint32Array.from({ length: n }, (_, i) => i);
+      for (let i = n - 1; i >= 0; i--) {
+        azar = azar * 2109 + 9273 & 0x7fff;
+        const x = Math.floor((azar + 0xc000 & 0xffff) * i / 65536), t = ix[i];
+        ix[i] = ix[x]; ix[x] = t;
+        r.set(b.subarray(o + 32 * ix[i], o + 32 * ix[i] + 32), s); s += 32;
+      }
+    }
+  }
+  r.set(b.subarray(o), s);
+  return r;
+}
+
 const letras = new TextEncoder();
 const u16 = (b, o, v) => { b[o] = v; b[o + 1] = v >> 8; b[o + 2] = v >> 8; b[o + 3] = v; };
 const u32 = (b, o, v) => {
@@ -67,7 +101,7 @@ function registro(id, lba, largo, carpeta, extra) {
 }
 const nm = (s) => { const t = letras.encode(s); return Uint8Array.of(0x4e, 0x4d, 5 + t.length, 1, 0, ...t); };
 
-function planear(archivos) {
+function planear(archivos, cd) {
   const raiz = { nombre: "", hijos: new Map() }, carpetas = [raiz];
   for (const a of archivos) {
     let d = raiz;
@@ -104,6 +138,8 @@ function planear(archivos) {
   let lba = INICIO + 20;
   for (const d of carpetas) { d.lba = lba; d.largo = medir(d); lba += d.largo / SECTOR; }
   const datos = orden.reduce((s, h) => s + Math.ceil(h.largo / SECTOR), 0);
+  if (cd) FIN = lba + datos;
+  if (cd && FIN - INICIO > CABEN) throw new Error("no cabe en el disco: sobran " + (FIN - INICIO - CABEN) * 2 + " KB");
   if (lba + datos > FIN) throw new Error("no cabe en el disco: sobran " + (lba + datos - FIN) * 2 + " KB");
   let p = FIN - datos;
   for (const h of orden) { h.lba = h.largo ? p : FIN - datos; p += Math.ceil(h.largo / SECTOR); }
@@ -149,6 +185,47 @@ async function archivo(dir, nombre, blob) {
   await w.write(blob); await w.close();
 }
 
+async function armarCd({ dir, plantilla, archivos }) {
+  INICIO = 11702;
+  const uno = archivos.find((a) => a.ruta === "1ST_READ.BIN");
+  uno.blob = new Blob([revolver(new Uint8Array(await uno.blob.arrayBuffer()))]);
+  const { cab, orden } = planear(archivos, true);
+  cab.set(new Uint8Array(plantilla.ip), 0);
+  const w = await (await dir.getFileHandle("kof2002um.cdi", { create: true })).createWritable();
+  const total = FIN - INICIO, POR = 2048, hueco = (n) => {
+    const b = new Uint8Array(n * XA);
+    for (let i = 0; i < n; i++) b[i * XA + 2] = b[i * XA + 6] = 0x20;
+    return b;
+  };
+  await w.write(new Uint8Array(452 * CRUDO));            // 150 de espera y 302 de silencio
+  await w.write(hueco(150));
+  let lote = new Uint8Array(POR * XA), n = 0, van = 0, aviso = 0;
+  const vaciar = async () => {
+    if (!n) return;
+    await w.write(lote.subarray(0, n * XA));
+    lote = new Uint8Array(POR * XA); n = 0;
+    if (performance.now() - aviso > 300) { aviso = performance.now(); postMessage({ avance: van / total }); }
+  };
+  const poner = async (b) => {
+    for (let o = 0; o < b.length; o += SECTOR) {
+      lote.set(b.subarray(o, Math.min(o + SECTOR, b.length)), n * XA + 8);
+      sellarXa(lote, n * XA); van++;
+      if (++n === POR) await vaciar();
+    }
+  };
+  await poner(cab);
+  for (const h of orden)
+    for (let o = 0; o < h.largo; o += 1 << 23) await poner(new Uint8Array(await h.archivo.blob.slice(o, o + (1 << 23)).arrayBuffer()));
+  await vaciar();
+  if (van !== total) throw new Error("el disco quedó de otro largo");
+  await w.write(hueco(2));
+  /* La descripcion de las pistas va al final: solo cambian los largos. */
+  const cola = new Uint8Array(plantilla.cola), v = new DataView(cola.buffer), largo = total + 2;
+  v.setUint32(0x181, largo, true); v.setUint32(0x19f, largo + 150, true); v.setUint32(0x1bc, largo + 150, true); v.setUint32(0x296, largo + 18602, true);
+  await w.write(cola);
+  await w.close();
+}
+
 async function armar({ dir, plantilla, archivos }) {
   const { cab, orden, desde } = planear(archivos);
   cab.set(new Uint8Array(plantilla.ip), 0);
@@ -181,4 +258,4 @@ async function armar({ dir, plantilla, archivos }) {
   await archivo(dir, "track02.raw", plantilla.pista2);
   await archivo(dir, "disc.gdi", "3\n1 0 4 2352 track01.bin 0\n2 600 0 2352 track02.raw 0\n3 45000 4 2352 track03.bin 0\n");
 }
-onmessage = (e) => armar(e.data).then(() => postMessage({ listo: true }), (x) => postMessage({ error: String(x && x.message || x) }));
+onmessage = (e) => (e.data.cd ? armarCd : armar)(e.data).then(() => postMessage({ listo: true }), (x) => postMessage({ error: String(x && x.message || x) }));

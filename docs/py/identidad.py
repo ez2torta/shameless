@@ -3,10 +3,12 @@
 
     identidad.py <Data> <salida>
 
-Deja <salida>/0GDTEX.PVR (256x256, la que muestran el menu de la consola y los de GDEMU) y
+Deja <salida>/0GDTEX.PVR (256x256, la que muestran el menu de la consola y los de GDEMU: portada.png,
+o el logo si no esta) y
 <salida>/licencia.png (la de la pantalla de licencia). Necesita Pillow. El dibujo del icono de
 la VMU y el de su pantallita estan en marca.h.
 """
+import os
 import struct
 import sys
 
@@ -26,6 +28,10 @@ fondo = caja.crop((4, 128 - chico.height // 2, 4 + chico.width, 128 - chico.heig
 # El logo viene sobre negro: se suma al fondo en vez de taparlo.
 from PIL import ImageChops
 caja.paste(ImageChops.lighter(fondo, chico), (4, 128 - chico.height // 2))
+
+portada = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'portada.png')
+if os.path.exists(portada):
+    caja = Image.open(portada).convert('RGB').resize((256, 256), Image.LANCZOS)
 
 
 def entrelazar(x, y):
