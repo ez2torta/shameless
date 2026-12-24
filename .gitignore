@@ -1,0 +1,9 @@
+# Nunca subir datos del juego ni lo que arma el builder
+/kofj/
+/kof2002um-gdi/
+Data/
+*.cdi
+*.gdi
+*.iso
+*.zip
+*.pkg

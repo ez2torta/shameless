@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KOF 2002 UM: builder para PS3, Switch y Dreamcast</title>
+<style>
+  :root {
+    --fondo: #0e1116;
+    --panel: #171c24;
+    --panel2: #1f2631;
+    --texto: #e8edf5;
+    --suave: #9aa7b8;
+    --acento: #f0a020;
+    --ok: #4cc38a;
+    --mal: #e55353;
+    --borde: #2b3442;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(1200px 600px at 20% -10%, #233 0%, var(--fondo) 60%);
+    color: var(--texto);
+    line-height: 1.5;
+  }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 20px 80px; }
+  h1 { font-size: clamp(28px, 5vw, 44px); line-height: 1.1; margin: 0 0 8px; }
+  h1 span { color: var(--acento); }
+  .sub { color: var(--suave); margin: 0 0 28px; max-width: 70ch; }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--borde);
+    border-radius: 14px;
+    padding: 20px;
+    margin: 16px 0;
+  }
+  .panel h2 { margin: 0 0 12px; font-size: 20px; }
+  .fila { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  button, .boton {
+    appearance: none;
+    border: 1px solid var(--borde);
+    background: var(--panel2);
+    color: var(--texto);
+    padding: 11px 16px;
+    border-radius: 10px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  button:hover, .boton:hover { border-color: var(--acento); }
+  button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--borde); }
+  button.principal { background: var(--acento); color: #1b1305; border-color: var(--acento); }
+  input[type=file] { color: var(--suave); max-width: 100%; }
+  input[type=checkbox] { accent-color: var(--acento); }
+  .estado { color: var(--suave); font-size: 14px; margin-top: 10px; white-space: pre-wrap; }
+  .lista { display: grid; gap: 8px; margin-top: 14px; }
+  .item {
+    display: flex; gap: 10px; align-items: flex-start;
+    background: var(--panel2); border: 1px solid var(--borde);
+    border-radius: 10px; padding: 10px 12px; font-size: 14px;
+  }
+  .item .marca { width: 18px; flex: 0 0 18px; text-align: center; }
+  .ok { color: var(--ok); }
+  .mal { color: var(--mal); }
+  .aviso { color: var(--acento); }
+  .barra { height: 10px; background: #0b0e13; border-radius: 999px; overflow: hidden; margin-top: 12px; }
+  .barra > i { display: block; height: 100%; width: 0; background: var(--acento); transition: width .15s linear; }
+  code { background: #0b0e13; padding: 2px 6px; border-radius: 6px; color: #ffd38a; }
+  pre { background: #0b0e13; padding: 12px; border-radius: 10px; overflow: auto; color: #d8e2f0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .mini { font-size: 13px; color: var(--suave); }
+  a { color: #8fc7ff; }
+  .pie { color: var(--suave); font-size: 13px; margin-top: 28px; }
+  .badge { font-size: 12px; border: 1px solid var(--borde); padding: 2px 8px; border-radius: 999px; color: var(--suave); }
+  .consolas label { flex: 1 1 200px; border: 1px solid var(--borde); border-radius: 10px; padding: 14px; background: var(--panel2); cursor: pointer; }
+  .consolas label:has(input:checked) { border-color: var(--acento); }
+  .consolas input { accent-color: var(--acento); }
+  .consolas .mini { display: block; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>KOF 2002 UM <span>builder</span></h1>
+  <p class="sub">Arma el juego para tu consola con los archivos de tu propia copia de Steam. Todo pasa en este computador: no se sube nada.</p>
+
+  <section class="panel">
+    <h2>1. Elige la consola</h2>
+    <div class="fila consolas">
+      <label><input type="radio" name="consola" value="dreamcast" checked> <strong>Dreamcast</strong><span class="mini">Un disco GDI para GDEMU o emulador</span></label>
+      <label><input type="radio" name="consola" value="switch"> <strong>Switch</strong><span class="mini">Las carpetas para la SD</span></label>
+      <label><input type="radio" name="consola" value="ps3"> <strong>PS3</strong><span class="mini">La carpeta kofj/ para USB o FTP</span></label>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>2. Elige la carpeta <code>Data</code> del juego</h2>
+    <div class="fila"><input id="selector" type="file" webkitdirectory directory multiple></div>
+    <div id="estado" class="estado">Todavía no eliges una carpeta.</div>
+    <div class="lista" id="checks"></div>
+  </section>
+
+  <section class="panel">
+    <h2>3. Arma el juego</h2>
+    <div class="fila">
+      <label data-para="switch ps3"><input id="peliculas" type="checkbox" checked> Incluir los videos</label>
+      <label data-para="ps3"><input id="generarXact" type="checkbox"> Convertir el audio (tarda más, ~421 MB)</label>
+    </div>
+    <div class="fila" style="margin-top:12px">
+      <button id="armar" class="principal" disabled>Elegir dónde guardarlo y armar</button>
+      <span class="mini" id="soporte"></span>
+    </div>
+    <div class="barra"><i id="progreso"></i></div>
+    <div id="avance" class="estado"></div>
+  </section>
+
+  <section class="panel">
+    <h2>4. Llévalo a la consola</h2>
+    <div data-para="dreamcast"><p>Copia los cuatro archivos de <code>kof2002um-gdi/</code> juntos: a una carpeta numerada de la SD de tu GDEMU, o abre <code>disc.gdi</code> en el emulador.</p></div>
+    <div data-para="switch"><p>Copia <code>switch/</code> y <code>kofj/</code> a la raíz de la SD y abre el juego desde el Homebrew Menu.</p></div>
+    <div data-para="ps3"><p>Deja <code>kofj/</code> en la raíz de un USB FAT32, o súbela por FTP a:</p>
+      <pre>720p:  /dev_hdd0/game/KOF0J0720/USRDIR/kofj/
+1080p: /dev_hdd0/game/KOF0J2108/USRDIR/kofj/</pre></div>
+  </section>
+
+  <p class="pie">Proyecto homebrew no afiliado a SNK. Úsalo solo con una copia legal del juego y no compartas el resultado: lleva sus archivos.</p>
+</main>
+<script src="audio.js"></script>
+<script src="dreamcast.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
