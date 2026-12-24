@@ -8,6 +8,7 @@
     en: {
       titulo: "KOF 2002 UM: builder for PS3, Switch and Dreamcast",
       sub: "Build the game for your console from your own Steam copy. Everything happens on this computer: nothing is uploaded.",
+      beta: `<strong>This is a BETA and it will have bugs.</strong> It may look wrong, slow down or freeze. If that happens, tell us in <a ${ISSUES}>Issues</a>.`,
       p1: "1. Pick your console",
       dc: "A GDI or CDI disc for GDEMU, CD or an emulator", sw: "The folders for the SD card", ps: "The kofj/ folder for USB or FTP",
       necesitas: "What you need",
@@ -77,6 +78,7 @@
     pt: {
       titulo: "KOF 2002 UM: builder para PS3, Switch e Dreamcast",
       sub: "Monte o jogo para o seu console com os arquivos da sua própria cópia da Steam. Tudo acontece neste computador: nada é enviado.",
+      beta: `<strong>Isto é uma BETA e vai ter erros.</strong> Pode aparecer com defeitos, ficar lento ou travar. Se acontecer, conte em <a ${ISSUES}>Issues</a>.`,
       p1: "1. Escolha o console",
       dc: "Um disco GDI ou CDI para GDEMU, CD ou emulador", sw: "As pastas para o cartão SD", ps: "A pasta kofj/ para USB ou FTP",
       necesitas: "Do que você precisa",

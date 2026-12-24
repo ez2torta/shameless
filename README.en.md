@@ -4,7 +4,8 @@
 
 *The King of Fighters 2002 Unlimited Match* running on **Dreamcast**, **Switch** and **PS3**. A free homebrew port, in beta.
 
-**It will have bugs.** If you find one, tell us in [Issues](https://github.com/ez2torta/shameless/issues).
+> [!WARNING]
+> **This is a BETA and it will have bugs.** It may look wrong, slow down or freeze. If that happens, tell us in [Issues](https://github.com/ez2torta/shameless/issues).
 
 ## What you need
 
