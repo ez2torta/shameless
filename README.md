@@ -31,6 +31,8 @@ Todo pasa en tu computador, no se sube nada. En un PC de 12 hilos tarda unos 4 m
 
 **Si al elegir el juego vuelves al menú de openMenu,** entra a Settings, cambia Boot Mode a Full Boot y guarda.
 
+**Si la carátula no aparece en openMenu,** es porque ese menú no lee la del disco: usa las que tiene en la SD. Abre la SD en [GD MENU Card Manager](https://github.com/DerekPascarella/openMenu-Virtual-Folder-Bundle) (1.6.2-ateam o más nuevo) y, en la columna Art del juego, aprieta Assign, Import From Disc y Save. Al final, Save Changes.
+
 En Flycast basta con abrir `disc.gdi` o `kof2002um.cdi`.
 
 **¿GDI o CDI?** El juego es el mismo. El GDI trae los videos con mejor calidad y es el recomendado para GDEMU. El CDI cabe en un CD de 80 minutos (700 MB); para grabarlo usa un programa que acepte ese formato.

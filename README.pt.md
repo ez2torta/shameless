@@ -31,6 +31,8 @@ Tudo acontece no seu computador, nada é enviado. Em um PC de 12 threads leva un
 
 **Se ao escolher o jogo você voltar ao openMenu,** entre em Settings, mude Boot Mode para Full Boot e salve.
 
+**Se a capa não aparecer no openMenu,** é porque esse menu não lê a do disco: ele usa as que estão no cartão SD. Abra o cartão no [GD MENU Card Manager](https://github.com/DerekPascarella/openMenu-Virtual-Folder-Bundle) (1.6.2-ateam ou mais novo) e, na coluna Art do jogo, aperte Assign, Import From Disc e Save. No final, Save Changes.
+
 No Flycast, basta abrir `disc.gdi` ou `kof2002um.cdi`.
 
 **GDI ou CDI?** O jogo é o mesmo. O GDI traz os vídeos com melhor qualidade e é o recomendado para GDEMU. O CDI cabe em um CD de 80 minutos (700 MB); para gravar, use um programa que aceite esse formato.

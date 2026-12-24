@@ -31,6 +31,8 @@ Everything happens on your computer, nothing is uploaded. It takes about 4 minut
 
 **If picking the game sends you back to openMenu,** go to Settings, change Boot Mode to Full Boot and save.
 
+**If the cover doesn't show up in openMenu,** that's because the menu doesn't read the one on the disc: it uses the ones stored on the SD card. Open the card in [GD MENU Card Manager](https://github.com/DerekPascarella/openMenu-Virtual-Folder-Bundle) (1.6.2-ateam or newer) and, in the game's Art column, press Assign, Import From Disc and Save. Finish with Save Changes.
+
 In Flycast, just open `disc.gdi` or `kof2002um.cdi`.
 
 **GDI or CDI?** The game is the same. The GDI has better video quality and is recommended for GDEMU. The CDI fits on an 80-minute (700 MB) CD; to burn it, use a program that accepts that format.
