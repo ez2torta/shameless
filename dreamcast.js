@@ -124,10 +124,6 @@
           : aviso("Escribiendo el disco: " + Math.round(data.avance * 100) + " %", 85 + data.avance * 15);
         w.postMessage({ dir, plantilla, archivos, cd });
       });
-      if (lista.portada) {
-        const p = await (await dir.getFileHandle("portada.png", { create: true })).createWritable();
-        await p.write(await traer("dreamcast/portada.png")); await p.close();
-      }
       return { faltan, conversion, total: performance.now() - t0, archivos: archivos.length };
     } finally { medios.cerrar(); graficos.cerrar(); }
   }
