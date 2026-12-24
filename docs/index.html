@@ -81,55 +81,140 @@
   .consolas label:has(input:checked) { border-color: var(--acento); }
   .consolas input { accent-color: var(--acento); }
   .consolas .mini { display: block; }
+  .idiomas { display: flex; justify-content: flex-end; gap: 6px; margin-bottom: 18px; }
+  .idiomas button { padding: 6px 12px; font-size: 14px; }
+  .idiomas button[aria-pressed=true] { border-color: var(--acento); color: var(--acento); }
+  .pasos { margin: 0; padding-left: 22px; }
+  .pasos li { margin: 0 0 10px; }
+  .panel h3 { font-size: 16px; margin: 20px 0 8px; }
+  .panel ul { margin: 0; padding-left: 22px; }
+  .panel li { max-width: 75ch; overflow-wrap: anywhere; }
+  .panel table { border-collapse: collapse; font-size: 14px; }
+  .panel td { padding: 4px 18px 4px 0; vertical-align: top; }
   [hidden] { display: none !important; }
 </style>
 </head>
 <body>
 <main>
+  <nav class="idiomas" aria-label="Idioma / Language / Idioma">
+    <button type="button" data-idioma="es" lang="es">Español</button>
+    <button type="button" data-idioma="en" lang="en">English</button>
+    <button type="button" data-idioma="pt" lang="pt">Português</button>
+  </nav>
   <h1>KOF 2002 UM <span>builder</span></h1>
-  <p class="sub">Arma el juego para tu consola con los archivos de tu propia copia de Steam. Todo pasa en este computador: no se sube nada.</p>
+  <p class="sub" data-t="sub">Arma el juego para tu consola con los archivos de tu propia copia de Steam. Todo pasa en este computador: no se sube nada.</p>
 
   <section class="panel">
-    <h2>1. Elige la consola</h2>
+    <h2 data-t="p1">1. Elige la consola</h2>
     <div class="fila consolas">
-      <label><input type="radio" name="consola" value="dreamcast" checked> <strong>Dreamcast</strong><span class="mini">Un disco GDI para GDEMU o emulador</span></label>
-      <label><input type="radio" name="consola" value="switch"> <strong>Switch</strong><span class="mini">Las carpetas para la SD</span></label>
-      <label><input type="radio" name="consola" value="ps3"> <strong>PS3</strong><span class="mini">La carpeta kofj/ para USB o FTP</span></label>
+      <label><input type="radio" name="consola" value="dreamcast" checked> <strong>Dreamcast</strong><span class="mini" data-t="dc">Un disco GDI para GDEMU o emulador</span></label>
+      <label><input type="radio" name="consola" value="switch"> <strong>Switch</strong><span class="mini" data-t="sw">Las carpetas para la SD</span></label>
+      <label><input type="radio" name="consola" value="ps3"> <strong>PS3</strong><span class="mini" data-t="ps">La carpeta kofj/ para USB o FTP</span></label>
     </div>
+    <h3 data-t="necesitas">Qué necesitas</h3>
+    <ul data-para="dreamcast" data-t="dcNec"><li>Una Dreamcast con GDEMU u otro lector que abra discos GDI, o el emulador Flycast.</li><li>Unos 2 GB libres en este computador.</li><li>Una VMU si quieres guardar las opciones y los botones. Es opcional.</li></ul>
+    <ul data-para="switch" data-t="swNec"><li>Una Switch con Atmosphère y el Homebrew Menu.</li><li>Unos 2 GB libres en este computador y en la SD.</li></ul>
+    <ul data-para="ps3" data-t="psNec"><li>Una PS3 con HEN o CFW.</li><li>Un USB en formato FAT32, o acceso por FTP a la consola.</li><li>El PKG del juego: <a href="https://github.com/ez2torta/kof02um-ps3/releases/tag/ps3-release-2026-12-06-r14" target="_blank" rel="noopener">kof02um-ps3-1080-r14.pkg</a>. Esta página arma solo los datos.</li></ul>
   </section>
 
   <section class="panel">
-    <h2>2. Elige la carpeta <code>Data</code> del juego</h2>
-    <div class="fila"><input id="selector" type="file" webkitdirectory directory multiple></div>
-    <div id="estado" class="estado">Todavía no eliges una carpeta.</div>
+    <h2 data-t="p2">2. Elige la carpeta <code>Data</code> del juego</h2>
+    <p data-t="donde">En Steam: clic derecho en el juego, Administrar, Ver archivos locales. Ahí está <code>Data</code>. El navegador va a preguntar si quieres "subir" los archivos: solo los lee, no salen de tu computador.</p>
+    <div class="fila"><input id="selector" type="file" webkitdirectory directory multiple hidden><button id="elegir" type="button" data-t="elegir">Elegir la carpeta Data</button></div>
+    <div id="estado" class="estado"></div>
     <div class="lista" id="checks"></div>
   </section>
 
   <section class="panel">
-    <h2>3. Arma el juego</h2>
+    <h2 data-t="p3">3. Arma el juego</h2>
+    <p data-para="dreamcast" data-t="dcArma">Crea una carpeta vacía para el resultado y no cierres la pestaña. Tarda unos 4 minutos en un computador rápido; en uno modesto, bastante más. La primera vez baja unas herramientas de internet.</p>
+    <p data-para="switch ps3" data-t="otArma">Crea una carpeta vacía para el resultado y no cierres la pestaña hasta que diga "Listo".</p>
     <div class="fila">
-      <label data-para="switch ps3"><input id="peliculas" type="checkbox" checked> Incluir los videos</label>
-      <label data-para="ps3"><input id="generarXact" type="checkbox"> Convertir el audio (tarda más, ~421 MB)</label>
+      <label data-para="switch ps3"><input id="peliculas" type="checkbox" checked> <span data-t="videos">Incluir los videos</span></label>
+      <label data-para="ps3"><input id="generarXact" type="checkbox"> <span data-t="xact">Convertir el audio (tarda más, ~421 MB). Úsalo solo si el juego sale sin sonido</span></label>
     </div>
     <div class="fila" style="margin-top:12px">
-      <button id="armar" class="principal" disabled>Elegir dónde guardarlo y armar</button>
+      <button id="armar" class="principal" disabled data-t="armar">Elegir dónde guardarlo y armar</button>
       <span class="mini" id="soporte"></span>
     </div>
     <div class="barra"><i id="progreso"></i></div>
-    <div id="avance" class="estado"></div>
+    <div id="avance" class="estado" aria-live="polite"></div>
   </section>
 
   <section class="panel">
-    <h2>4. Llévalo a la consola</h2>
-    <div data-para="dreamcast"><p>Copia los cuatro archivos de <code>kof2002um-gdi/</code> juntos: a una carpeta numerada de la SD de tu GDEMU, o abre <code>disc.gdi</code> en el emulador.</p></div>
-    <div data-para="switch"><p>Copia <code>switch/</code> y <code>kofj/</code> a la raíz de la SD y abre el juego desde el Homebrew Menu.</p></div>
-    <div data-para="ps3"><p>Deja <code>kofj/</code> en la raíz de un USB FAT32, o súbela por FTP a:</p>
-      <pre>720p:  /dev_hdd0/game/KOF0J0720/USRDIR/kofj/
-1080p: /dev_hdd0/game/KOF0J2108/USRDIR/kofj/</pre></div>
+    <h2 data-t="p4">4. Llévalo a la consola</h2>
+    <div data-para="dreamcast" data-t="dcGuia">
+      <ol class="pasos">
+        <li>Abre la carpeta que creaste. Adentro está <code>kof2002um-gdi/</code> con cuatro archivos: <code>disc.gdi</code>, <code>track01.bin</code>, <code>track02.raw</code> y <code>track03.bin</code>.</li>
+        <li>En la SD del GDEMU crea una carpeta con el número que sigue, por ejemplo <code>05</code>. La <code>01</code> suele ser el menú.</li>
+        <li>Copia ahí los cuatro archivos juntos, sin cambiarles el nombre.</li>
+        <li>Si tu menú del GDEMU usa una lista de juegos, actualízala con su programa.</li>
+        <li>Pon la SD, prende la consola y elige el juego.</li>
+      </ol>
+      <p>En Flycast basta con abrir <code>disc.gdi</code>. Este disco no sirve para grabar en un CD.</p>
+      <h3>Controles</h3>
+      <table>
+        <tr><td>X, A, Y, B</td><td>A, B, C, D del juego</td></tr>
+        <tr><td>L, R</td><td>A+B, C+D</td></tr>
+        <tr><td>Start</td><td>Pausa. También salta el mensaje inicial y los videos</td></tr>
+      </table>
+      <p>En los menús, A acepta y B vuelve. Los botones se pueden cambiar en el juego.</p>
+      <h3>Si algo falla</h3>
+      <ul>
+        <li>El menú no muestra el juego: revisa que los cuatro archivos estén juntos en su carpeta numerada.</li>
+        <li>Se queda detenido: espera un minuto. Si aparece un texto en la pantalla, sácale una foto antes de reiniciar.</li>
+      </ul>
+    </div>
+    <div data-para="switch" data-t="swGuia">
+      <ol class="pasos">
+        <li>Apaga la consola y pon la SD en el computador, o conéctate por USB o FTP.</li>
+        <li>Copia las carpetas <code>switch/</code> y <code>kofj/</code> a la raíz de la SD. Si ya tienes una carpeta <code>switch/</code>, combínalas.</li>
+        <li>Tiene que quedar <code>switch/KOF 2002 UM.nro</code> y <code>kofj/Data/</code>.</li>
+        <li>Abre el Homebrew Menu: mantén R mientras abres cualquier juego instalado. Así tiene más memoria que desde el Álbum.</li>
+        <li>Elige KOF 2002 UM.</li>
+      </ol>
+      <h3>Controles</h3>
+      <table>
+        <tr><td>Los cuatro botones</td><td>A, B, C, D del juego</td></tr>
+        <tr><td>L, R</td><td>A+B, C+D</td></tr>
+        <tr><td>ZL, ZR</td><td>A+B+C, B+C</td></tr>
+        <tr><td>+</td><td>Start: pausa, y salta los videos</td></tr>
+      </table>
+      <p>Los botones se pueden cambiar en el juego.</p>
+      <h3>Si algo falla</h3>
+      <ul>
+        <li>No parte o queda en negro: revisa que <code>kofj/</code> esté en la raíz de la SD y no dentro de otra carpeta.</li>
+        <li>Al reportar el problema, adjunta <code>kofj/kof.log</code> de la SD.</li>
+      </ul>
+    </div>
+    <div data-para="ps3" data-t="psGuia">
+      <ol class="pasos">
+        <li>Descarga el <a href="https://github.com/ez2torta/kof02um-ps3/releases/tag/ps3-release-2026-12-06-r14" target="_blank" rel="noopener">PKG</a> y ponlo en la raíz de un USB FAT32.</li>
+        <li>Copia también la carpeta <code>kofj/</code> a la raíz del mismo USB.</li>
+        <li>Conecta el USB a la consola y, si usas HEN, actívalo.</li>
+        <li>En el menú de la PS3 busca Install Package Files e instala el PKG.</li>
+        <li>Abre KOF 2002 UM con el USB conectado.</li>
+      </ol>
+      <p>Para jugar sin el USB, copia <code>kofj/</code> por FTP a:</p>
+      <pre>/dev_hdd0/game/KOF0J2108/USRDIR/kofj/</pre>
+      <h3>Controles</h3>
+      <table>
+        <tr><td>□, ✕, △, ○</td><td>A, B, C, D del juego</td></tr>
+        <tr><td>Start</td><td>Pausa. También salta el mensaje inicial</td></tr>
+      </table>
+      <p>Los botones se pueden cambiar en el juego.</p>
+      <h3>Si algo falla</h3>
+      <ul>
+        <li>No encuentra los datos: tiene que existir <code>kofj/Data/</code> en la raíz del USB, no dentro de otra carpeta.</li>
+        <li>Sale sin sonido: vuelve a armarlo con "Convertir el audio" marcado.</li>
+      </ul>
+    </div>
+    <p data-t="reporta">Es una beta y va a tener errores. Cuéntalos en <a href="https://github.com/ez2torta/shameless/issues" target="_blank" rel="noopener">Issues</a>, con una foto o video si puedes.</p>
   </section>
 
-  <p class="pie">Proyecto homebrew no afiliado a SNK. Úsalo solo con una copia legal del juego y no compartas el resultado: lleva sus archivos.</p>
+  <p class="pie" data-t="pie">Proyecto homebrew no afiliado a SNK. Úsalo solo con una copia legal del juego y no compartas el resultado: lleva sus archivos.</p>
 </main>
+<script src="textos.js"></script>
 <script src="audio.js"></script>
 <script src="dreamcast.js"></script>
 <script src="app.js"></script>

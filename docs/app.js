@@ -3,6 +3,8 @@
   const $ = (id) => document.getElementById(id);
   const picker = typeof window.showDirectoryPicker === "function";
   let mapa = new Map(), ocupado = false;
+  const T = (t) => window.KofTextos.traducir(t);
+  let ultimo = "";              /* lo ultimo que se aviso, en español */
   const consola = () => document.querySelector("input[name=consola]:checked").value;
 
   const tamano = (n) => n < 1 << 30 ? (n / 1048576).toFixed(0) + " MB" : (n / (1 << 30)).toFixed(2) + " GB";
@@ -22,7 +24,7 @@
   function item(clase, texto) {
     const d = document.createElement("div"), m = document.createElement("span"), t = document.createElement("span");
     d.className = "item"; m.className = "marca " + clase;
-    m.textContent = clase === "ok" ? "✓" : clase === "mal" ? "✕" : "!"; t.textContent = texto;
+    m.textContent = clase === "ok" ? "✓" : clase === "mal" ? "✕" : "!"; t.textContent = T(texto);
     d.append(m, t); $("checks").append(d);
   }
   function revisar() {
@@ -30,10 +32,11 @@
     for (const e of document.querySelectorAll("[data-para]")) e.hidden = !e.dataset.para.split(" ").includes(c);
     $("checks").innerHTML = "";
     let bien = mapa.size > 0;
+    if (!mapa.size) $("estado").textContent = T("Todavía no eliges una carpeta.");
     if (mapa.size) {
       let total = 0;
       for (const f of mapa.values()) total += f.size;
-      $("estado").textContent = mapa.size.toLocaleString("es") + " archivos, " + tamano(total) + ".";
+      $("estado").textContent = T(mapa.size.toLocaleString(window.KofTextos.idioma()) + " archivos, " + tamano(total) + ".");
       const hay = (p) => mapa.has(p) || [...mapa.keys()].some((r) => r.startsWith(p + "/"));
       const pide = (p, texto) => { const ok = hay(p); item(ok ? "ok" : "mal", texto || "Data/" + p); bien = bien && ok; };
       for (const p of ["game", "ui", "atlas", "fonts", "logos", "strings.txt"]) pide(p);
@@ -45,7 +48,7 @@
       item(hay("movie") ? "ok" : "aviso", hay("movie") ? "Videos" : "Sin videos: el juego se los salta");
     }
     $("armar").disabled = !bien || !picker || ocupado;
-    $("soporte").textContent = picker ? "" : "Este navegador no puede guardar carpetas: usa Chrome o Edge en un computador.";
+    $("soporte").textContent = picker ? "" : T("Este navegador no puede guardar carpetas: usa Chrome o Edge en un computador.");
   }
 
   async function escribir(raiz, ruta, blob) {
@@ -93,7 +96,7 @@
 
   async function armarEn(destino) {
     const c = consola(), t0 = performance.now();
-    const aviso = (t, pct) => { $("avance").textContent = t; if (typeof pct === "number") $("progreso").style.width = Math.max(0, Math.min(100, pct)).toFixed(1) + "%"; };
+    const aviso = (t, pct) => { ultimo = t; $("avance").textContent = T(t); if (typeof pct === "number") $("progreso").style.width = Math.max(0, Math.min(100, pct)).toFixed(1) + "%"; };
     ocupado = true; revisar();
     try {
       aviso("Preparando...", 0);
@@ -110,12 +113,14 @@
     } finally { ocupado = false; revisar(); }
   }
 
+  $("elegir").addEventListener("click", () => $("selector").click());
+  window.KofTextos.alCambiar(() => { revisar(); $("avance").textContent = T(ultimo); });
   $("selector").addEventListener("change", () => { leerCarpeta($("selector").files); revisar(); });
   for (const r of document.querySelectorAll("input[name=consola]")) r.addEventListener("change", revisar);
   $("armar").addEventListener("click", async () => {
     let d;
     try { d = await window.showDirectoryPicker({ mode: "readwrite", id: "kof-destino" }); }
-    catch (e) { if (e.name !== "AbortError") $("avance").textContent = "No se pudo abrir la carpeta: " + e.message; return; }
+    catch (e) { if (e.name !== "AbortError") { ultimo = "No se pudo abrir la carpeta: " + e.message; $("avance").textContent = T(ultimo); } return; }
     await armarEn(d);
   });
   window.addEventListener("beforeunload", (e) => { if (ocupado) e.preventDefault(); });

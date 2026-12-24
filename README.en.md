@@ -1,0 +1,71 @@
+# shameless
+
+[Español](README.md) · **English** · [Português](README.pt.md)
+
+*The King of Fighters 2002 Unlimited Match* running on **Dreamcast**, **Switch** and **PS3**. A free homebrew port, in beta.
+
+**It will have bugs.** If you find one, tell us in [Issues](https://github.com/ez2torta/shameless/issues).
+
+## What you need
+
+- A legal PC copy of the game. The current Steam version works.
+- Chrome or Edge on a computer, with internet and about 2 GB free.
+- A console ready to run homebrew: GDEMU or similar on Dreamcast, Homebrew Menu on Switch, HEN or CFW on PS3.
+
+There are no graphics, music or videos from the game here: the builder takes them from your copy.
+
+## How to build it
+
+1. Open the builder: **https://ez2torta.github.io/shameless/?lang=en**
+2. Pick your console.
+3. Pick the game's `Data` folder. In Steam: right-click the game, Manage, Browse local files.
+4. Press "Choose where to save it and build" and create a new folder.
+
+Everything happens on your computer, nothing is uploaded. It takes about 4 minutes on a 12-thread PC, and longer on a modest one.
+
+## Dreamcast
+
+1. On the GDEMU's SD card, create a folder with the next free number, for example `05`.
+2. Copy the four files in `kof2002um-gdi/` there together, without renaming them.
+3. If your GDEMU menu uses a game list, update it with its own tool.
+
+In Flycast, just open `disc.gdi`. There is no CDI to burn to a CD yet.
+
+**Controls:** X, A, Y and B are A, B, C and D; L is A+B and R is C+D; Start pauses. Options and buttons are saved to the VMU.
+
+**If it freezes,** wait a minute. If text appears on screen, take a photo before resetting.
+
+## Switch
+
+1. Copy `switch/` and `kofj/` to the root of the SD card.
+2. Open the Homebrew Menu by holding R while launching any installed game. That gives it more memory than opening it from the Album.
+3. Pick KOF 2002 UM.
+
+**Controls:** the four face buttons are A, B, C and D; L is A+B, R is C+D, ZL is A+B+C and ZR is B+C; + is Start.
+
+**If something goes wrong,** attach `kofj/kof.log` from the SD card to your report.
+
+## PS3
+
+1. Download the [PKG](https://github.com/ez2torta/kof02um-ps3/releases/tag/ps3-release-2026-12-06-r14) and put it in the root of a FAT32 USB drive.
+2. Copy `kofj/` to the root of the same drive.
+3. Install the PKG from Install Package Files and open the game with the drive connected.
+
+To play without the USB drive, copy `kofj/` over FTP to `/dev_hdd0/game/KOF0J2108/USRDIR/kofj/`.
+
+**Controls:** □, ✕, △ and ○ are A, B, C and D; Start pauses.
+
+**If there is no sound,** build it again with "Convert the audio" checked.
+
+## Status
+
+- **Dreamcast:** the full arcade mode is playable on real hardware, almost always at 60 fps.
+- **Switch and PS3:** playable, also in beta.
+
+## Reporting a bug
+
+Say which console you use, how you load the game (GDEMU, emulator), what you were doing and, if you can, add a photo or video. Do not upload game files.
+
+---
+
+Fan project, not affiliated with SNK. Use it only with a legal copy, and do not share the builder's output: it contains the game's files.
