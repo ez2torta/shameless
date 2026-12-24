@@ -12,7 +12,7 @@
 - Chrome or Edge on a computer, with internet and about 2 GB free.
 - A console ready to run homebrew: GDEMU or similar on Dreamcast, Homebrew Menu on Switch, HEN or CFW on PS3.
 
-There are no graphics, music or videos from the game here: the builder takes them from your copy.
+There are no graphics, music or videos from the game here: the builder takes them from your copy. The only exception is the Dreamcast disc cover, which uses the game's official poster (© SNK).
 
 ## How to build it
 

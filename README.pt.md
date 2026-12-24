@@ -12,7 +12,7 @@
 - Chrome ou Edge em um computador, com internet e uns 2 GB livres.
 - Seu console pronto para rodar homebrew: GDEMU ou similar no Dreamcast, Homebrew Menu no Switch, HEN ou CFW no PS3.
 
-Aqui não há gráficos, música nem vídeos do jogo: o builder os pega da sua cópia.
+Aqui não há gráficos, música nem vídeos do jogo: o builder os pega da sua cópia. A única exceção é a capa dos discos de Dreamcast, que usa o pôster oficial do jogo (© SNK).
 
 ## Como montar
 
