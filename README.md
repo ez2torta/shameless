@@ -29,6 +29,8 @@ Todo pasa en tu computador, no se sube nada. En un PC de 12 hilos tarda unos 4 m
 2. Copia ahí los cuatro archivos de `kof2002um-gdi/` juntos, sin cambiarles el nombre.
 3. Si tu menú del GDEMU usa una lista de juegos, actualízala con su programa.
 
+**Si al elegir el juego vuelves al menú de openMenu,** entra a Settings, cambia Boot Mode a Full Boot y guarda.
+
 En Flycast basta con abrir `disc.gdi`. Todavía no hay CDI para grabar en CD.
 
 **Controles:** X, A, Y y B son A, B, C y D; L es A+B y R es C+D; Start es pausa. Las opciones y los botones se guardan en la VMU.

@@ -29,6 +29,8 @@ Tudo acontece no seu computador, nada é enviado. Em um PC de 12 threads leva un
 2. Copie para ela os quatro arquivos de `kof2002um-gdi/` juntos, sem mudar os nomes.
 3. Se o menu do seu GDEMU usa uma lista de jogos, atualize-a com o programa dele.
 
+**Se ao escolher o jogo você voltar ao openMenu,** entre em Settings, mude Boot Mode para Full Boot e salve.
+
 No Flycast, basta abrir `disc.gdi`. Ainda não há CDI para gravar em CD.
 
 **Controles:** X, A, Y e B são A, B, C e D; L é A+B e R é C+D; Start pausa. As opções e os botões ficam salvos no VMU.

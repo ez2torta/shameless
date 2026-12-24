@@ -29,6 +29,8 @@ Everything happens on your computer, nothing is uploaded. It takes about 4 minut
 2. Copy the four files in `kof2002um-gdi/` there together, without renaming them.
 3. If your GDEMU menu uses a game list, update it with its own tool.
 
+**If picking the game sends you back to openMenu,** go to Settings, change Boot Mode to Full Boot and save.
+
 In Flycast, just open `disc.gdi`. There is no CDI to burn to a CD yet.
 
 **Controls:** X, A, Y and B are A, B, C and D; L is A+B and R is C+D; Start pauses. Options and buttons are saved to the VMU.

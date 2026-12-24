@@ -38,6 +38,7 @@
         <p>In menus, A accepts and B goes back. Buttons can be changed in the game.</p>
         <h3>If something goes wrong</h3><ul>
         <li>The menu doesn't show the game: check that the four files are together in their numbered folder.</li>
+        <li>If picking the game sends you back to openMenu, go to Settings, change <strong>Boot Mode</strong> to <strong>Full Boot</strong> and save.</li>
         <li>It freezes: wait a minute. If text appears on screen, take a photo before resetting.</li></ul>`,
       swGuia: `<ol class="pasos">
         <li>Turn off the console and put the SD card in your computer, or connect by USB or FTP.</li>
@@ -105,6 +106,7 @@
         <p>Nos menus, A confirma e B volta. Os botões podem ser trocados no jogo.</p>
         <h3>Se algo der errado</h3><ul>
         <li>O menu não mostra o jogo: confira se os quatro arquivos estão juntos na pasta numerada.</li>
+        <li>Se ao escolher o jogo você voltar ao openMenu, entre em Settings, mude <strong>Boot Mode</strong> para <strong>Full Boot</strong> e salve.</li>
         <li>O jogo trava: espere um minuto. Se aparecer um texto na tela, tire uma foto antes de reiniciar.</li></ul>`,
       swGuia: `<ol class="pasos">
         <li>Desligue o console e coloque o cartão SD no computador, ou conecte por USB ou FTP.</li>
