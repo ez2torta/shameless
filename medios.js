@@ -2,8 +2,11 @@
 "use strict";
 const CDN = "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd/ffmpeg-core.";
 importScripts(CDN + "js", "banco_sonido.js");
-let ff, ultimo = [];
+let ff, usos = 0, ultimo = [];
 async function ffmpeg(entradas, args, salida, puedeFaltar) {
+  /* Un mismo ffmpeg no aguanta uso tras uso: cerca del numero 78 muere con "memory access out of
+   * bounds". En un computador de pocos nucleos un solo worker convierte todo y llegaba ahi. */
+  if (usos++ % 8 === 0) ff = null;
   if (!ff) {
     ff = await createFFmpegCore({ mainScriptUrlOrBlob: CDN + "js#" + btoa(JSON.stringify({ wasmURL: CDN + "wasm", workerURL: "" })) });
     ff.setLogger((x) => { ultimo.push(x.message); if (ultimo.length > 8) ultimo.shift(); });

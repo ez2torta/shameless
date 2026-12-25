@@ -26,25 +26,44 @@
     return r;
   }
 
-  /* Reparte tareas entre workers; cada uno se crea cuando hace falta. */
+  /* Cuantos conversores a la vez: cada ffmpeg ocupa cientos de MB. Chrome dice cuanta memoria hay. */
+  const ocupados = (n) => { const gb = navigator.deviceMemory || 8; return Math.max(1, Math.min(gb <= 4 ? 2 : 8, n)); };
+
+  /* Reparte tareas entre workers; cada uno se crea cuando hace falta. Si una falla, su
+   * worker se bota (lo unico que devuelve su memoria), quedan la mitad trabajando y se intenta de
+   * nuevo, hasta tres veces en total. */
+  const INTENTOS = 3;
   class Cuadrilla {
-    constructor(guion, cuantos) { this.guion = guion; this.libres = cuantos; this.ociosos = []; this.cola = []; this.todos = []; }
-    hacer(tarea) { return new Promise((si, no) => { this.cola.push({ tarea, si, no }); this.seguir(); }); }
+    constructor(guion, cuantos) { this.guion = guion; this.tope = cuantos; this.activos = 0; this.ociosos = []; this.cola = []; this.todos = new Set(); this.fallas = 0; }
+    hacer(tarea) { return new Promise((si, no) => { this.cola.push({ tarea, si, no, intento: 1 }); this.seguir(); }); }
+    botar(w) { w.terminate(); this.todos.delete(w); }
     seguir() {
-      while (this.cola.length && (this.ociosos.length || this.libres)) {
+      while (this.cola.length && this.activos < this.tope) {
         let w = this.ociosos.pop();
-        if (!w) { w = new Worker(this.guion); this.libres--; this.todos.push(w); }
-        const { tarea, si, no } = this.cola.shift();
-        w.onerror = (e) => no(new Error(e.message || "no se pudo cargar " + this.guion));
-        w.onmessage = (e) => {
-          this.ociosos.push(w);
-          if (e.data.error) no(new Error(e.data.error)); else si(e.data.r);
+        if (!w) { w = new Worker(this.guion); this.todos.add(w); }
+        const t = this.cola.shift();
+        this.activos++;
+        const falla = (mensaje) => {
+          this.activos--; this.fallas++;
+          this.botar(w);
+          this.tope = Math.max(1, this.tope >> 1);
+          while (this.ociosos.length) this.botar(this.ociosos.pop());
+          console.warn("falla " + t.intento + " en " + (t.tarea.guion || t.tarea.tipo) + ": " + mensaje + "; quedan " + this.tope);
+          if (t.intento++ < INTENTOS) this.cola.unshift(t); else t.no(new Error(mensaje));
           this.seguir();
         };
-        w.postMessage(tarea);
+        w.onerror = (e) => { e.preventDefault(); falla(e.message || "no se pudo cargar " + this.guion); };
+        w.onmessage = (e) => {
+          if (e.data.error) { falla(e.data.error); return; }
+          this.activos--;
+          if (this.activos < this.tope) this.ociosos.push(w); else this.botar(w);
+          t.si(e.data.r);
+          this.seguir();
+        };
+        w.postMessage(t.tarea);
       }
     }
-    cerrar() { for (const w of this.todos) w.terminate(); this.cola = []; }
+    cerrar() { for (const w of this.todos) w.terminate(); this.todos.clear(); this.ociosos = []; this.cola = []; }
   }
 
   async function traer(ruta) {
@@ -56,8 +75,8 @@
 
   async function armar(destino, mapa, aviso, cd) {
     const t0 = performance.now(), nucleos = navigator.hardwareConcurrency || 4;
-    const medios = new Cuadrilla("medios.js", Math.max(1, Math.min(8, nucleos - 4)));
-    const graficos = new Cuadrilla("graficos.js", nucleos >= 8 ? 3 : 1);
+    const medios = new Cuadrilla("medios.js", ocupados(nucleos - 4));
+    const graficos = new Cuadrilla("graficos.js", nucleos >= 8 && ocupados(8) > 2 ? 3 : 1);
     try {
       const lista = JSON.parse(await (await traer("dreamcast/lista.json")).text());
       const archivos = datos(mapa, cd), faltan = [], pasos = [];
@@ -134,7 +153,7 @@
 
   /* Los videos de Switch y PS3: MPEG-1 de 640x480. */
   async function videosMpeg(movie, mapa, aviso) {
-    const medios = new Cuadrilla("medios.js", Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 2)));
+    const medios = new Cuadrilla("medios.js", ocupados((navigator.hardwareConcurrency || 4) - 2));
     const l = [...mapa].filter(([r]) => /^movie\/[^/]+\.(wmv|mpg)$/i.test(r)).sort((a, b) => b[1].size - a[1].size);
     if (mapa.has(DE_ANGEL) && !["wmv", "mpg"].some((e) => mapa.has("movie/" + RETADOR + "." + e))) l.push(["movie/" + RETADOR + ".wmv", mapa.get(DE_ANGEL), true]);
     let n = 0;

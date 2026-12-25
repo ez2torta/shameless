@@ -108,7 +108,8 @@
       aviso("Listo en " + tiempo(performance.now() - t0) + "." + extra, 100);
       return true;
     } catch (e) {
-      aviso("No se pudo terminar: " + (e && e.message || e));
+      const m = String(e && e.message || e);
+      aviso("No se pudo terminar: " + m + (/out of memory|allocat|Aborted\(/i.test(m) ? ". Al navegador le faltó memoria: cierra otras pestañas y programas, y vuelve a intentarlo en Chrome o Edge." : ""));
       return false;
     } finally { ocupado = false; revisar(); }
   }

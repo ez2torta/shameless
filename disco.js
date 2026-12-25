@@ -101,6 +101,8 @@ function registro(id, lba, largo, carpeta, extra) {
 }
 const nm = (s) => { const t = letras.encode(s); return Uint8Array.of(0x4e, 0x4d, 5 + t.length, 1, 0, ...t); };
 
+/* En un GDI la carpeta principal va sin Rock Ridge y con los nombres enteros en mayusculas: con
+ * esos campos, una consola se reiniciaba antes de la pantalla de SEGA (en el emulador no pasa). */
 function planear(archivos, cd) {
   const raiz = { nombre: "", hijos: new Map() }, carpetas = [raiz];
   for (const a of archivos) {
@@ -116,7 +118,7 @@ function planear(archivos, cd) {
   for (let i = 0; i < carpetas.length; i++) {          // por niveles, como pide la tabla de rutas
     const d = carpetas[i], usados = new Set();
     d.lista = [...d.hijos.values()].sort((a, b) => a.nombre < b.nombre ? -1 : 1);
-    for (const h of d.lista) h.id = corto(h.nombre, usados, !!h.hijos);
+    for (const h of d.lista) h.id = d === raiz && !cd ? h.nombre.toUpperCase() : corto(h.nombre, usados, !!h.hijos);
     d.lista.sort((a, b) => a.id < b.id ? -1 : 1);
     for (const h of d.lista) if (h.hijos) { h.padre = d; carpetas.push(h); }
   }
@@ -125,11 +127,12 @@ function planear(archivos, cd) {
   const arranque = orden.findIndex((h) => h.nombre === "1ST_READ.BIN" );
   orden.push(orden.splice(arranque, 1)[0]);             // el programa, al borde
   carpetas.forEach((d, i) => { d.numero = i + 1; });
+  const extra = (d, h) => d === raiz && !cd ? [] : nm(h.nombre);
   const medir = (d) => {
     let n = 34 + 7 + 1 + 34;
     n += n & 1;
     for (const h of d.lista) {
-      const r = registro(letras.encode(h.archivo ? h.id + ";1" : h.id), 0, 0, false, nm(h.nombre)).length;
+      const r = registro(letras.encode(h.archivo ? h.id + ";1" : h.id), 0, 0, false, extra(d, h)).length;
       if (n % SECTOR + r > SECTOR) n = Math.ceil(n / SECTOR) * SECTOR;
       n += r;
     }
@@ -148,10 +151,10 @@ function planear(archivos, cd) {
   for (const d of carpetas) {
     let o = en(d.lba);
     const pon = (r) => { if (o % SECTOR + r.length > SECTOR) o = Math.ceil(o / SECTOR) * SECTOR; cab.set(r, o); o += r.length; };
-    pon(registro(Uint8Array.of(0), d.lba, d.largo, true, d === raiz ? Uint8Array.of(0x53, 0x50, 7, 1, 0xbe, 0xef, 0) : []));
+    pon(registro(Uint8Array.of(0), d.lba, d.largo, true, d === raiz && cd ? Uint8Array.of(0x53, 0x50, 7, 1, 0xbe, 0xef, 0) : []));
     const u = d.padre || raiz;
     pon(registro(Uint8Array.of(1), u.lba, u.largo, true, []));
-    for (const h of d.lista) pon(registro(letras.encode(h.archivo ? h.id + ";1" : h.id), h.lba, h.largo, !!h.hijos, nm(h.nombre)));
+    for (const h of d.lista) pon(registro(letras.encode(h.archivo ? h.id + ";1" : h.id), h.lba, h.largo, !!h.hijos, extra(d, h)));
   }
   let largoTabla = 0;
   for (const grande of [false, true]) {
@@ -174,7 +177,7 @@ function planear(archivos, cd) {
   v.setUint32(p0 + 140, INICIO + 18, true); v.setUint32(p0 + 148, INICIO + 19, false);
   cab.set(registro(Uint8Array.of(0), raiz.lba, raiz.largo, true, []), p0 + 156);
   texto(190, 623, ""); texto(318, 128, "PORT NO OFICIAL"); texto(574, 128, "KOF 2002 UNLIMITED MATCH");
-  for (const o of [813, 830, 847, 864]) texto(o, 16, "0000000000000000");
+  for (const o of [813, 830, 847, 864]) texto(o, 16, o < 847 ? new Date().toISOString().replace(/\D/g, "").slice(0, 14) + "00" : "0000000000000000");
   cab[p0 + 881] = 1;
   const f0 = p0 + SECTOR; cab[f0] = 255; cab.set(letras.encode("CD001"), f0 + 1); cab[f0 + 6] = 1;
   return { cab, orden, desde: FIN - datos };
