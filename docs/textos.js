@@ -168,6 +168,7 @@
     [/^Audio XACT listo\.$/, "Audio done.", "Áudio pronto."],
     [/^Listo en (.+?)\. Tu copia no trae: (.+)$/, "Done in $1. Your copy doesn't include: $2", "Pronto em $1. Sua cópia não traz: $2"],
     [/^Listo en (.+)$/, "Done in $1", "Pronto em $1"],
+    [/^(No se pudo terminar: .+)\. Al navegador le faltó memoria: .+$/, "$1. The browser ran out of memory: close other tabs and programs, then try again in Chrome or Edge.", "$1. Faltou memória ao navegador: feche outras abas e programas e tente de novo no Chrome ou Edge."],
     [/^No se pudo terminar: (textos|título|imágenes del disco|efectos y voces|video [^:]+|música [^:]+|escenario [^:]+): (.+)$/, "Could not finish: $1: $2", "Não foi possível terminar: $1: $2"],
     [/^No se pudo terminar: (.+)$/, "Could not finish: $1", "Não foi possível terminar: $1"],
     [/^No se pudo abrir la carpeta: (.+)$/, "Could not open the folder: $1", "Não foi possível abrir a pasta: $1"],

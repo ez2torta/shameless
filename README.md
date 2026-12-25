@@ -40,6 +40,10 @@ En Flycast basta con abrir `disc.gdi` o `kof2002um.cdi`.
 
 **Controles:** X, A, Y y B son A, B, C y D; L es A+B y R es C+D; Start es pausa. Las opciones y los botones se guardan en la VMU.
 
+**Volver al menú de la consola:** mantén Start + A + B + X + Y durante un segundo.
+
+**Novedades de la beta7:** Practice y KEY SETTING muestran los botones de Dreamcast y ya no pierden filas. Además, el GDI trae un cambio para las consolas que se reiniciaban antes de la pantalla de SEGA. Está probado en Flycast, todavía no en una consola: si a ti te pasaba, vuelve a armarlo y cuéntanos en [Issues](https://github.com/ez2torta/shameless/issues).
+
 **Si se queda detenido,** espera un minuto. Si aparece un texto en la pantalla, sácale una foto antes de reiniciar.
 
 ## Switch

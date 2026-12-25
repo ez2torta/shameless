@@ -40,6 +40,10 @@ In Flycast, just open `disc.gdi` or `kof2002um.cdi`.
 
 **Controls:** X, A, Y and B are A, B, C and D; L is A+B and R is C+D; Start pauses. Options and buttons are saved to the VMU.
 
+**Back to the console menu:** hold Start + A + B + X + Y for one second.
+
+**New in beta7:** Practice and KEY SETTING show the Dreamcast buttons and no longer lose rows. The GDI also has a change for consoles that restarted before the SEGA screen. It has been tested in Flycast, not on a console yet: if that happened to you, build it again and tell us in [Issues](https://github.com/ez2torta/shameless/issues).
+
 **If it freezes,** wait a minute. If text appears on screen, take a photo before resetting.
 
 ## Switch
